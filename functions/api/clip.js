@@ -14,6 +14,7 @@ function gh(env, path, init) {
     headers: {
       Accept: "application/vnd.github+json",
       Authorization: "Bearer " + env.GITHUB_TOKEN,
+      "User-Agent": "clipper-dashboard",
       "X-GitHub-Api-Version": "2022-11-28",
       ...(init && init.headers ? init.headers : {}),
     },

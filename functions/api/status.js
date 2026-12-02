@@ -11,6 +11,7 @@ function gh(env, path) {
     headers: {
       Accept: "application/vnd.github+json",
       ...(env.GITHUB_TOKEN ? { Authorization: "Bearer " + env.GITHUB_TOKEN } : {}),
+      "User-Agent": "clipper-dashboard",
       "X-GitHub-Api-Version": "2022-11-28",
     },
   });
