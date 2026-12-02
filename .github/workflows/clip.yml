@@ -66,6 +66,18 @@ jobs:
           date +%F > "$D/.complete"
           ls -lh "$D"
 
+      - name: Siapkan cookies YouTube (opsional)
+        env:
+          YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
+        run: |
+          if [ -n "$YOUTUBE_COOKIES" ]; then
+            mkdir -p work
+            printf '%s' "$YOUTUBE_COOKIES" > work/cookies.txt
+            echo "cookies YouTube disiapkan dari secret"
+          else
+            echo "tanpa cookies (coba klien android/ios/tv/web)"
+          fi
+
       - name: Jalankan job klip
         id: runclip
         run: |
