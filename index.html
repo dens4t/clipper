@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clipper — Bikin Klip Vertikal dari Video YouTube</title>
+<meta name="description" content="Clipper: tempel URL YouTube, dapatkan klip vertikal 9:16 dengan caption. Ditenagai Klipku Linux.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="logo">✂️ CLIPPER</div>
+  <div class="topbar-links">
+    <a href="https://github.com/dens4t/clipper" target="_blank" rel="noopener">Repo</a>
+    <a href="https://github.com/dens4t/klipku-linux/releases/tag/v1.4.0" target="_blank" rel="noopener">Download App Klipku</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>UBAH VIDEO PANJANG<br><span class="hl-pink">JADI KLIP VERTIKAL</span></h1>
+    <p class="sub">Tempel URL YouTube, Klipper yang bekerja: download, transkrip, pilih momen terbaik, render 9:16 + caption. Gratis, tanpa login.</p>
+    <div class="badges">
+      <span class="badge bg-yellow">9:16 · 720×1280</span>
+      <span class="badge bg-cyan">Caption otomatis</span>
+      <span class="badge bg-lime">Face tracking ON</span>
+      <span class="badge bg-pink">Tanpa login</span>
+    </div>
+  </section>
+
+  <section class="card form-card">
+    <h2>🎬 BIKIN KLIP</h2>
+    <form id="clip-form">
+      <label for="url">URL YouTube</label>
+      <input id="url" type="url" required placeholder="https://youtu.be/..." autocomplete="off">
+      <div class="row">
+        <div class="field">
+          <label for="clips">Jumlah klip</label>
+          <select id="clips">
+            <option value="1">1 klip</option>
+            <option value="2">2 klip</option>
+            <option value="3" selected>3 klip</option>
+            <option value="4">4 klip</option>
+            <option value="5">5 klip</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Format</label>
+          <div class="locked">face916 · 9:16</div>
+        </div>
+        <div class="field">
+          <label>Face tracking</label>
+          <div class="locked">✅ ON (wajib — biar wajah tidak terpotong)</div>
+        </div>
+      </div>
+      <button id="submit-btn" type="submit">✂️ BIKIN KLIP</button>
+      <p id="form-msg" class="msg" hidden></p>
+    </form>
+    <p class="note">⏱️ Klip dibuat di GitHub Actions, bukan instan: video ~1 jam butuh sekitar 20–40 menit. Satu job dalam satu waktu — kalau sedang ada yang berjalan, tunggu sampai selesai.</p>
+  </section>
+
+  <section class="card">
+    <div class="section-head">
+      <h2>📋 STATUS JOB</h2>
+      <button id="refresh-btn" class="btn-small">↻ Refresh</button>
+    </div>
+    <p id="status-line" class="status-line">Memuat status…</p>
+    <div id="runs"></div>
+  </section>
+
+  <section class="card">
+    <h2>🎞️ KLIP SELESAI</h2>
+    <p class="hint">Klip terbaru muncul di sini begitu job selesai, lengkap dengan preview dan tombol download.</p>
+    <div id="releases"></div>
+  </section>
+
+  <section class="card how">
+    <h2>⚙️ CARA KERJA</h2>
+    <ol>
+      <li><b>1. Download</b> — video diunduh dari YouTube (maks. 360p, tanpa login).</li>
+      <li><b>2. Transkrip</b> — suara diubah jadi teks secara offline (faster-whisper, di GitHub Actions).</li>
+      <li><b>3. Pilih momen</b> — 3 momen terpadat dipilih dari transkrip (heuristik, bukan AI LLM).</li>
+      <li><b>4. Render</b> — klip 9:16 + caption, kamera mengikuti wajah (face tracking ON).</li>
+    </ol>
+  </section>
+
+  <section class="card limits">
+    <h2>⚠️ BATASAN JUJUR</h2>
+    <ul>
+      <li>Prosesnya <b>asinkron</b>: klip tidak langsung jadi, perlu puluhan menit untuk video panjang.</li>
+      <li>Kualitas sumber <b>maks. 360p</b> (YouTube hanya memberi segitu tanpa login).</li>
+      <li>Momen dipilih <b>heuristik</b> dari transkrip, bukan AI LLM.</li>
+      <li><b>Satu job</b> dalam satu waktu untuk semua pengguna.</li>
+      <li>Repo ini publik: daftar job &amp; rilisan bisa dilihat siapa pun.</li>
+    </ul>
+  </section>
+
+  <section class="card desktop">
+    <h2>💻 MAU DI KOMPUTER SENDIRI?</h2>
+    <p>Unduh <b>Klipku Linux v1.4.0</b> (.AppImage) — aplikasi desktop lengkap: download, transkrip, deteksi AI, render, semua di mesinmu sendiri.</p>
+    <a class="btn-download" href="https://github.com/dens4t/klipku-linux/releases/tag/v1.4.0" target="_blank" rel="noopener">⬇️ DOWNLOAD KLIPKU LINUX v1.4.0</a>
+    <p class="small">Repo: <a href="https://github.com/dens4t/klipku-linux" target="_blank" rel="noopener">github.com/dens4t/klipku-linux</a> · Dashboard ini: <a href="https://github.com/dens4t/clipper" target="_blank" rel="noopener">github.com/dens4t/clipper</a></p>
+  </section>
+</main>
+
+<footer>
+  <p>CLIPPER · ditenagai <a href="https://github.com/dens4t/klipku-linux" target="_blank" rel="noopener">Klipku Linux</a> · GitHub Actions + Cloudflare Pages</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

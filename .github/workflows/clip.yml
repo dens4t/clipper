@@ -1,0 +1,105 @@
+# Clipper — buat klip dari URL YouTube (dipicu dashboard via repository_dispatch).
+# Satu job dalam satu waktu (concurrency), timeout 120 menit.
+name: clip
+
+on:
+  repository_dispatch:
+    types: [clip]
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "URL YouTube"
+        required: true
+        type: string
+      clips:
+        description: "Jumlah klip (1-5)"
+        required: false
+        default: "3"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: clip-job
+  cancel-in-progress: false
+
+jobs:
+  clip:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    env:
+      KLIPKU_ENGINE: ${{ github.workspace }}/klipku-linux/engine
+      KLIPKU_DATA: ${{ github.workspace }}/.klipku-data
+      KLIPKU_OUTPUT: ${{ github.workspace }}/out
+    steps:
+      - name: Checkout clipper
+        uses: actions/checkout@v4
+
+      - name: Checkout klipku-linux
+        uses: actions/checkout@v4
+        with:
+          repository: dens4t/klipku-linux
+          path: klipku-linux
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg sistem
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Siapkan engine Klipku
+        working-directory: klipku-linux
+        run: bash scripts/fetch-engine.sh
+
+      - name: Unduh model whisper-small
+        run: |
+          set -euo pipefail
+          D="$KLIPKU_DATA/models/whisper-small"
+          mkdir -p "$D"
+          for f in config.json model.bin tokenizer.json vocabulary.txt; do
+            curl -fL --retry 3 -o "$D/$f" \
+              "https://huggingface.co/Systran/faster-whisper-small/resolve/main/$f"
+          done
+          date +%F > "$D/.complete"
+          ls -lh "$D"
+
+      - name: Jalankan job klip
+        id: runclip
+        run: |
+          set -euo pipefail
+          URL="${{ github.event.client_payload.url || inputs.url }}"
+          CLIPS="${{ github.event.client_payload.clips || inputs.clips }}"
+          echo "URL=$URL" >> "$GITHUB_OUTPUT"
+          "$KLIPKU_ENGINE/venv/bin/python" scripts/run-clip.py \
+            --url "$URL" --clips "${CLIPS:-3}" --work work | tee run-clip.log
+          mkdir -p release-files
+          find out -name '*.mp4' -exec cp {} release-files/ \;
+          echo "count=$(ls release-files/*.mp4 | wc -l)" >> "$GITHUB_OUTPUT"
+          ls -lh release-files/
+
+      - name: Buat Release berisi klip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="clip-$(date -u +%Y%m%d-%H%M%S)"
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          gh release create "$TAG" release-files/*.mp4 \
+            --title "Klip — ${{ steps.runclip.outputs.URL }}" \
+            --notes "Sumber: ${{ steps.runclip.outputs.URL }}
+          Dibuat otomatis oleh Clipper (Klipku Linux, transkrip offline faster-whisper, momen dipilih heuristik).
+          Format: 9:16 720x1280 + caption, face tracking ON.
+          Batasan: sumber video maks. 360p (klien Android YouTube tanpa login)."
+
+      - name: Ringkasan
+        run: |
+          {
+            echo "## Clipper — job selesai"
+            echo ""
+            echo "- Sumber: ${{ steps.runclip.outputs.URL }}"
+            echo "- Klip: ${{ steps.runclip.outputs.count }} file"
+            echo "- Release: https://github.com/dens4t/clipper/releases/tag/$TAG"
+          } >> "$GITHUB_STEP_SUMMARY"
